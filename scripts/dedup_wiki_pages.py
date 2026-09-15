@@ -9,6 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = Path("/home/baojie/work/knowledge/shiji-kb/wiki/public/pages")
 HISTORY_DIR = Path("/home/baojie/work/knowledge/shiji-kb/wiki/public/history")
 REPO_ROOT = Path("/home/baojie/work/knowledge/shiji-kb")
@@ -72,7 +75,7 @@ def process_group(group_name: str, files: list[Path]):
     best = pick_best(files)
     # 找规范名
     canonical_stem = pick_canonical_name(files)
-    canonical_file = PAGES_DIR / f"{canonical_stem}.md"
+    canonical_file = PAGES_DIR / page_filename(canonical_stem)
 
     print(f"  最优版本: {best.name}")
     print(f"  规范文件名: {canonical_stem}.md")

@@ -18,6 +18,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 ROOT      = Path('/home/baojie/work/knowledge/shiji-kb')
 DATA_JSON = ROOT / 'docs' / 'special' / 'data' / 'chengyu.json'
 PAGES_DIR = ROOT / 'wiki' / 'public' / 'pages'
@@ -186,7 +189,7 @@ def main():
     for chengyu, entries in entries_to_process.items():
         # 含斜杠的复合成语（如"浑沌/穷奇/梼杌/饕餮"）用第一个词作 slug
         slug = chengyu.split('/')[0] if '/' in chengyu else chengyu
-        page_path = PAGES_DIR / f'{slug}.md'
+        page_path = PAGES_DIR / page_filename(slug)
 
         if not page_path.exists():
             content = new_page_content(chengyu, entries)

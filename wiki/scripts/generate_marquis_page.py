@@ -28,6 +28,10 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 TABLES_DIR   = ROOT / 'data/tables/data'
 CHAPTER_DIR  = ROOT / 'chapter_md'
 NOTES_DIR    = ROOT / 'docs/notes_cache'
@@ -1004,7 +1008,7 @@ def main():
             guo = row['国名'].strip('。 ')
             if not guo:
                 continue
-            out_path = PAGES_DIR / f'{guo}侯国.md'
+            out_path = PAGES_DIR / page_filename(f'{guo}侯国')
             if out_path.exists() and not args.force:
                 skipped += 1
                 continue
@@ -1042,7 +1046,7 @@ def main():
         print(content); return
 
     guo      = row['国名'].strip('。 ')
-    out_path = PAGES_DIR / f'{guo}侯国.md'
+    out_path = PAGES_DIR / page_filename(f'{guo}侯国')
     if out_path.exists() and not args.force:
         print(f'已存在：{out_path}（加 --force 覆盖）', file=sys.stderr); sys.exit(1)
     slug   = f'{guo}侯国'

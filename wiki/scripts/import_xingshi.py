@@ -229,7 +229,7 @@ def build_xing_pages(
 
     # 1. xing_index 中的大姓（详细数据）
     for xing, info in xings_full.items():
-        page = PAGES_DIR / f"{xing}姓.md"
+        page = PAGES_DIR / page_filename(f"{xing}姓")
         if page.exists():
             continue
         content = create_xing_page_full(xing, info, person_data)
@@ -252,7 +252,7 @@ def build_xing_pages(
             continue  # 已在上面处理
         if cnt < min_persons:
             continue
-        page = PAGES_DIR / f"{xing}姓.md"
+        page = PAGES_DIR / page_filename(f"{xing}姓")
         if page.exists():
             continue
         content = create_xing_page_stub(xing, person_data)

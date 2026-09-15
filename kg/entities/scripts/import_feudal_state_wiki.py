@@ -20,6 +20,9 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 ROOT       = Path('/home/baojie/work/knowledge/shiji-kb')
 CHAPTER_DIR = ROOT / 'chapter_md'
 INDEX_JSON  = ROOT / 'kg' / 'entities' / 'data' / 'entity_index.json'
@@ -280,7 +283,7 @@ def main():
             continue  # 仅别名，跳过
 
         is_new = canonical not in all_wiki
-        page_path = PAGES_DIR / f'{canonical}.md'
+        page_path = PAGES_DIR / page_filename(canonical)
 
         if is_new:
             # 新建页面

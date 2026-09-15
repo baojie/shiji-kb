@@ -1,4 +1,8 @@
 #!/bin/sh
+# 门禁：阻断 Windows 非法文件名（规则见 scripts/wiki_filenames.py）。
+# 只查暂存区 —— 目的是拦住"新引入"的非法名，历史遗留不该阻塞无关提交。
+python3 scripts/lint_wiki_filenames.py --staged || exit 1
+
 # 自动更新 plugins.json（扫描 plugins/*/plugin.json）
 python3 wiki/scripts/build_plugins.py --site-root docs/wiki
 git add docs/wiki/plugins.json
