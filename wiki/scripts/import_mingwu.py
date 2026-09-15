@@ -21,6 +21,10 @@ from pathlib import Path
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[2]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR   = ROOT / "wiki/public/pages"
 CHAPTER_DIR = ROOT / "chapter_md"
 KG_DIR      = ROOT / "kg"
@@ -259,7 +263,7 @@ def run(types: list[str], dry_run: bool) -> None:
             count = v.get("count", len(refs))
             if count < 2 and len(entity) <= 3:
                 continue
-            page_path = PAGES_DIR / f"{entity}.md"
+            page_path = PAGES_DIR / page_filename(entity)
 
             if not page_path.exists():
                 # 新建页面

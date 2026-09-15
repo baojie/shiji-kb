@@ -6,7 +6,7 @@
 
 import { escapeHtml, TYPE_LABELS } from './util.js';
 import { parseMarkdown } from './parser.js';
-import { resolvePageId } from './registry.js';
+import { resolvePageId, historyUrl } from './registry.js';
 
 /* 只在本地开发服务器上启用"想要"按钮 */
 function isLocalhost() {
@@ -837,7 +837,7 @@ export async function renderRecent(core, pageNum = 1) {
  * 单页修订历史 (#?history=<page>): 读 history/<page>.jsonl（JSONL 正序，末行最新）.
  */
 export async function renderHistory(core, page) {
-  const r = await fetch(`history/${encodeURIComponent(page)}.jsonl`);
+  const r = await fetch(historyUrl(core, page));
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const text = await r.text();
   const revs = text.split('\n').filter(l => l.trim()).map(l => JSON.parse(l));
@@ -904,7 +904,7 @@ export async function renderHistory(core, page) {
   hideSidebar();
   document.getElementById('crumb').textContent = `修订历史 / ${page}`;
   document.title = `${page} 修订历史 · 史记 Wiki`;
-  document.getElementById('src-info').textContent = `history/${page}.jsonl`;
+  document.getElementById('src-info').textContent = historyUrl(core, page);
   document.getElementById('broken-info').textContent = '';
   window.scrollTo(0, 0);
 }
@@ -913,7 +913,7 @@ export async function renderHistory(core, page) {
  * 单条历史版本 (#?revision=<page>&rev=<id>): 从 history/<page>.jsonl 中查找对应行.
  */
 export async function renderRevision(core, page, revId) {
-  const r = await fetch(`history/${encodeURIComponent(page)}.jsonl`);
+  const r = await fetch(historyUrl(core, page));
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const text = await r.text();
   const revs = text.split('\n').filter(l => l.trim()).map(l => JSON.parse(l));
@@ -936,7 +936,7 @@ export async function renderRevision(core, page, revId) {
   hideSidebar();
   document.getElementById('crumb').textContent = `${page} @ ${revId}`;
   document.title = `${page} @ ${revId} · 史记 Wiki`;
-  document.getElementById('src-info').textContent = `history/${page}.jsonl @ ${revId}`;
+  document.getElementById('src-info').textContent = `${historyUrl(core, page)} @ ${revId}`;
   document.getElementById('broken-info').textContent = '';
   window.scrollTo(0, 0);
 }
@@ -1404,7 +1404,7 @@ export function renderAll(core) {
  * user-req-8: 每个版本应可看上一个版本的 diff.
  */
 export async function renderDiff(core, page, revId) {
-  const r = await fetch(`history/${encodeURIComponent(page)}.jsonl`);
+  const r = await fetch(historyUrl(core, page));
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const text = await r.text();
   const revs = text.split('\n').filter(l => l.trim()).map(l => JSON.parse(l));
@@ -1450,7 +1450,7 @@ export async function renderDiff(core, page, revId) {
   hideSidebar();
   document.getElementById('crumb').textContent = `${page} diff ${revId}`;
   document.title = `${page} diff · 史记 Wiki`;
-  document.getElementById('src-info').textContent = `history/${page}.jsonl (diff ${revId} vs ${cur.parent_rev || 'null'})`;
+  document.getElementById('src-info').textContent = `${historyUrl(core, page)} (diff ${revId} vs ${cur.parent_rev || 'null'})`;
   document.getElementById('broken-info').textContent = '';
   window.scrollTo(0, 0);
 }

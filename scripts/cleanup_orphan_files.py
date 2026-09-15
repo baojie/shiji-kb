@@ -20,12 +20,25 @@
 
 import os, re, sys, shutil
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = 'docs/wiki/pages'
 REGISTRY = 'docs/wiki/pages.json'
 
+def expected_name(fid):
+    """page id -> 期望的文件名。
+
+    必须与 wiki_filenames.safe_filename 保持一致：Windows 非法字符（':'、'"' 等）
+    会以全角形式落盘，若这里仍按原样拼名，本脚本会把已净化的文件判为
+    NAME_MISMATCH_IN_REG，--rename 时甚至会把它搬回非法名（Windows 上必失败）。
+    """
+    return page_filename(fid.replace('/', '_'))
+
 def load_registry():
     import json
-    with open(REGISTRY) as f:
+    # 显式 utf-8：中文 Windows 上 open() 默认 GBK，读 pages.json 会 UnicodeDecodeError
+    with open(REGISTRY, encoding='utf-8') as f:
         data = json.load(f)
     return data.get('pages', {})
 
@@ -52,7 +65,7 @@ def get_files_to_clean():
             continue
 
         fid = id_m.group(1).strip().strip('"\'')
-        expected = fid.replace('/', '_') + '.md'
+        expected = expected_name(fid)
 
         if fname == expected:
             continue  # Name matches ID, all good
@@ -162,7 +175,7 @@ def main():
             id_m = re.search(r'^id:\s*(.+)', content, re.MULTILINE)
             if id_m:
                 fid = id_m.group(1).strip().strip('"\'')
-                expected = fid.replace('/', '_') + '.md'
+                expected = expected_name(fid)
                 new_path = os.path.join(PAGES_DIR, expected)
                 if os.path.exists(new_path):
                     print(f'  SKIP rename {fname} → {expected}: target exists')

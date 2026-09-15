@@ -25,6 +25,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES = ROOT / 'wiki' / 'public' / 'pages'
 
 
@@ -36,7 +40,8 @@ def main() -> None:
     ap.add_argument('--author', default='butler')
     args = ap.parse_args()
 
-    target = PAGES / f'{args.slug}.md'
+    # 文件名走净化函数：slug 可能含 ':' / '"'，Linux 上能建出来但 Windows 用户检不出
+    target = PAGES / page_filename(args.slug)
     if target.exists():
         print(f'✗ 页面已存在: {target}（请用 edit_page.py）', file=sys.stderr)
         sys.exit(1)

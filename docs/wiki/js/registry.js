@@ -31,3 +31,27 @@ export function resolvePageId(raw, registry) {
   }
   return null;
 }
+
+/**
+ * page id -> 修订历史 jsonl 的 URL。
+ *
+ * history 文件名由 page id 派生，但 id 可能含 Windows 非法字符（':' / '"'），
+ * 磁盘上存的是净化后的全角形式（如 Special:All -> history/Special：All.jsonl）。
+ * 该映射由 build_registry 物化进 pages.json 的 `history` 字段。
+ *
+ * 刻意**不在 JS 里复刻净化规则**：引号成对交替是有状态规则（依赖出现顺序），
+ * 跨语言复刻一旦漂移，history / revision / diff 三个视图会静默 404 而不报错。
+ * 结果物化进清单即消灭这类漂移，也与既有的 fetch(meta.path) 同构。
+ *
+ * 回退分支保留旧的拼接方式，兼容 pages.json 尚未重建的场景。
+ */
+export function historyUrl(core, page) {
+  const reg = core && core.registry;
+  const pages = (reg && reg.pages) || {};
+  if (pages[page] && pages[page].history) return pages[page].history;
+  if (reg) {
+    const hit = resolvePageId(page, reg);
+    if (hit && hit[1] && hit[1].history) return hit[1].history;
+  }
+  return `history/${encodeURIComponent(page)}.jsonl`;
+}
