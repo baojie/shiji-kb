@@ -507,6 +507,10 @@ python generate_all_chapters.py
 - 微信: baojiexigua
 - GitHub: @baojie
 
+**加入交流群、沟通分享或合作**：扫下面的二维码加微信，联系这位。
+
+<img width="200" alt="微信二维码：加入交流群、沟通分享或合作" src="resources/community/wechat-contact-qr.jpg" />
+
 ### AI协作者
 
 **Claude Code** (Anthropic)
