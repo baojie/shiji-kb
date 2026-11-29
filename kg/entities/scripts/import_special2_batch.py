@@ -19,6 +19,9 @@ import sys
 from pathlib import Path
 from bs4 import BeautifulSoup
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 ROOT      = Path('/home/baojie/work/knowledge/shiji-kb')
 PAGES_DIR = ROOT / 'wiki' / 'public' / 'pages'
 
@@ -44,7 +47,7 @@ def run_shihao(dry_run: bool, force: bool) -> tuple[int, int]:
             continue
         char = char_el.get_text(strip=True).replace('▼', '').strip()
         slug = f'谥号·{char}'
-        page_path = PAGES_DIR / f'{slug}.md'
+        page_path = PAGES_DIR / page_filename(slug)
 
         if page_path.exists() and not force:
             skipped += 1
@@ -155,7 +158,7 @@ def run_bihui(dry_run: bool, force: bool) -> tuple[int, int]:
         # slug: 用 taboo_char 简化形式（去括号）
         plain_char = re.sub(r'（[^）]*）', '', taboo_char).strip()
         slug = f'避讳·{plain_char}（{taboo_for.split("·")[0]}）'
-        page_path = PAGES_DIR / f'{slug}.md'
+        page_path = PAGES_DIR / page_filename(slug)
 
         if page_path.exists() and not force:
             skipped += 1
@@ -255,7 +258,7 @@ def run_citations(dry_run: bool, force: bool) -> tuple[int, int]:
         total_mentions  = len(mentions_raw)
 
         slug = canonical
-        page_path = PAGES_DIR / f'{slug}.md'
+        page_path = PAGES_DIR / page_filename(slug)
 
         if page_path.exists() and not force:
             # check if already has citation section
@@ -358,7 +361,7 @@ def run_xingshi(dry_run: bool, force: bool) -> tuple[int, int]:
 
     for xing, info in xings.items():
         slug = f'{xing}姓'
-        page_path = PAGES_DIR / f'{slug}.md'
+        page_path = PAGES_DIR / page_filename(slug)
 
         if page_path.exists() and not force:
             skipped += 1
@@ -460,7 +463,7 @@ def run_juntitles(dry_run: bool, force: bool) -> tuple[int, int]:
             continue
 
         slug = jun_title
-        page_path = PAGES_DIR / f'{slug}.md'
+        page_path = PAGES_DIR / page_filename(slug)
 
         if page_path.exists() and not force:
             skipped += 1

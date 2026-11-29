@@ -20,6 +20,10 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = ROOT / "wiki/public/pages"
 YUNWEN_JSON = ROOT / "data/yunwen.json"
 ADD_PAGE = ROOT / "wiki/scripts/butler/add_page.py"
@@ -139,7 +143,7 @@ def main() -> int:
         seq = title_seq[title]
         slug = make_slug(title, seq, title_counts[title])
 
-        page_path = PAGES_DIR / f"{slug}.md"
+        page_path = PAGES_DIR / page_filename(slug)
         if page_path.exists():
             print(f"[跳过] {slug}（已存在）")
             skipped += 1

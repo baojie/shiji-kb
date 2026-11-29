@@ -20,6 +20,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 ROOT = Path(__file__).parent.parent.parent.parent  # shiji-kb/
 IMGS = ROOT / "wiki/public/images"
 PAGES_DIR = ROOT / "wiki/public/pages"
@@ -566,7 +569,7 @@ def build_ai_prompt(slug, label, page_type, page_summary="", sources=None, tags=
 
 def read_page_meta(slug):
     """读取页面 frontmatter，返回 {label, type, image, summary, sources, tags}。"""
-    page_path = PAGES_DIR / f"{slug}.md"
+    page_path = PAGES_DIR / page_filename(slug)
     if not page_path.exists():
         return {}
     text = page_path.read_text(encoding="utf-8")

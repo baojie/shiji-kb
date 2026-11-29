@@ -23,6 +23,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_JSON = ROOT / 'wiki/public/pages.json'
 PAGES_DIR = ROOT / 'wiki/public/pages'
 
@@ -61,7 +65,7 @@ def get_homepage_pages(pages: dict) -> list[dict]:
 
 def get_page_tags(slug: str) -> list[str]:
     """从页面 frontmatter 读取 tags 字段（支持内联 [a,b] 和多行 - item 格式）。"""
-    path = PAGES_DIR / f'{slug}.md'
+    path = PAGES_DIR / page_filename(slug)
     if not path.exists():
         return []
     text = path.read_text(encoding='utf-8')

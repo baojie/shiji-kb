@@ -29,6 +29,10 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename, history_filename  # noqa: E402
+
 PUBLIC = ROOT / 'wiki/public'
 PAGES = PUBLIC / 'pages'
 HIST = PUBLIC / 'history'
@@ -77,7 +81,10 @@ def main() -> int:
     args = ap.parse_args()
 
     page = args.page
-    src = PAGES / f'{page}.md'
+    # 文件名必须走净化函数：page id 可能含 Windows 非法字符（':' / '"'）。
+    # 本脚本在 Linux 上跑——那里非法名能创建成功，所以漏了这层会静默产出
+    # 一份 Windows 用户永远检不出来的文件，且与 pages.json 的 path 不一致。
+    src = PAGES / page_filename(page)
     if not src.exists():
         print(f'✗ {src} 不存在', file=sys.stderr)
         return 1
@@ -98,7 +105,9 @@ def main() -> int:
 
     # ── per-page history (JSONL 正序，末行最新，flock 排他锁) ────────────────
     HIST.mkdir(exist_ok=True)
-    page_jsonl = HIST / f'{page}.jsonl'
+    # 与 build_registry.py 的 history_filename() 必须同一算法，否则前端按
+    # pages.json 的 history 字段取不到文件（静默 404）
+    page_jsonl = HIST / history_filename(page)
 
     with page_jsonl.open('a+', encoding='utf-8') as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)

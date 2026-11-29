@@ -16,6 +16,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 ROOT      = Path('/home/baojie/work/knowledge/shiji-kb')
 PAGES_DIR = ROOT / 'wiki' / 'public' / 'pages'
 
@@ -250,7 +253,7 @@ def run_taishigongyue(dry_run: bool, force: bool) -> tuple[int, int]:
     created = skipped = 0
     for d in data:
         slug, content = build_taishigongyue_page(d)
-        page_path = PAGES_DIR / f'{slug}.md'
+        page_path = PAGES_DIR / page_filename(slug)
         if page_path.exists() and not force:
             skipped += 1
             continue
@@ -274,7 +277,7 @@ def run_yunwen(dry_run: bool, force: bool) -> tuple[int, int]:
         title_seq[title] = title_seq.get(title, 0) + 1
         seq = title_seq[title]
         slug = make_slug_with_seq(title, seq, title_counts[title])
-        page_path = PAGES_DIR / f'{slug}.md'
+        page_path = PAGES_DIR / page_filename(slug)
         if page_path.exists() and not force:
             skipped += 1
             continue
@@ -299,7 +302,7 @@ def run_sanwen(dry_run: bool, force: bool) -> tuple[int, int]:
         title_seq[title] = title_seq.get(title, 0) + 1
         seq = title_seq[title]
         slug = make_slug_with_seq(title, seq, title_counts[title])
-        page_path = PAGES_DIR / f'{slug}.md'
+        page_path = PAGES_DIR / page_filename(slug)
         if page_path.exists() and not force:
             skipped += 1
             continue

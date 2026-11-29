@@ -23,6 +23,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 VOCAB = ROOT / 'wiki/data/tags_vocabulary.json'
 SEMANTIC = ROOT / 'wiki/data/semantic.json'
 PAGES_DIR = ROOT / 'wiki/public/pages'
@@ -113,7 +117,7 @@ def main() -> int:
 
     results = []
     for slug in slugs:
-        p = PAGES_DIR / f'{slug}.md'
+        p = PAGES_DIR / page_filename(slug)
         if not p.exists():
             continue
         fm = parse_frontmatter_simple(p.read_text(encoding='utf-8'))

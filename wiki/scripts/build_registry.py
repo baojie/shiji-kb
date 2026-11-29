@@ -42,6 +42,10 @@ from pathlib import Path
 
 import yaml
 
+# 仓库级共享的 id → 文件名净化函数（scripts/wiki_filenames.py）
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from wiki_filenames import history_filename  # noqa: E402
+
 
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 META_BLOCK_RE  = re.compile(r"^::: meta\s*\n(.*?)^:::", re.MULTILINE | re.DOTALL)
@@ -99,6 +103,11 @@ def main() -> int:
             ),
             "path": md.relative_to(site_root).as_posix(),
         }
+        # history 文件名由 id 派生，但 id 可能含 Windows 非法字符（':' / '"'），
+        # 磁盘上是净化后的名字。仅在与 id 不同时才输出该字段（当前仅 5 个 Special 页命中），
+        # 前端据此 fetch，避免在 JS 里复刻配对规则（跨语言漂移会导致静默 404）。
+        if history_filename(pid) != f"{pid}.jsonl":
+            entry["history"] = f"history/{history_filename(pid)}"
         if meta.get("essay_type"):
             entry["essay_type"] = meta["essay_type"]
         # event_type lives in ::: meta block, not frontmatter
@@ -190,10 +199,12 @@ def main() -> int:
         base = (entry.get("total_refs") or 0) // 20
         tag_bonus = min(len(entry.get("tags") or []), 4) * 2
 
-        # 从 history/<pid>.jsonl 读 revision_count 和 size（末行最新）
+        # 从 history/<净化后 id>.jsonl 读 revision_count 和 size（末行最新）
+        # 注意：必须用 history_filename() 而非 f"{pid}.jsonl"——后者对含 ':' 的 id
+        # 在磁盘上找不到文件，会让该页的 rev_bonus/size_bonus 静默归零。
         rev_count = 1
         size = 0
-        hist_jsonl = history_dir / f"{pid}.jsonl"
+        hist_jsonl = history_dir / history_filename(pid)
         if hist_jsonl.exists():
             try:
                 lines = [ln for ln in hist_jsonl.read_text(encoding="utf-8").splitlines() if ln.strip()]

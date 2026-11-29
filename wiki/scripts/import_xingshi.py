@@ -26,6 +26,11 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT      = Path(__file__).resolve().parents[2]
+
+import sys
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = ROOT / "wiki/public/pages"
 KG_DIR    = ROOT / "kg"
 
@@ -81,7 +86,7 @@ def inject_person_xingshi(
     """为已有人物页面注入缺失的 xing/shi/ming/zi 字段。"""
     updated = skipped = 0
     for name, v in person_data.items():
-        page = PAGES_DIR / f"{name}.md"
+        page = PAGES_DIR / page_filename(name)
         if not page.exists():
             continue
         text = page.read_text(encoding="utf-8")
@@ -224,7 +229,7 @@ def build_xing_pages(
 
     # 1. xing_index 中的大姓（详细数据）
     for xing, info in xings_full.items():
-        page = PAGES_DIR / f"{xing}姓.md"
+        page = PAGES_DIR / page_filename(f"{xing}姓")
         if page.exists():
             continue
         content = create_xing_page_full(xing, info, person_data)
@@ -247,7 +252,7 @@ def build_xing_pages(
             continue  # 已在上面处理
         if cnt < min_persons:
             continue
-        page = PAGES_DIR / f"{xing}姓.md"
+        page = PAGES_DIR / page_filename(f"{xing}姓")
         if page.exists():
             continue
         content = create_xing_page_stub(xing, person_data)
