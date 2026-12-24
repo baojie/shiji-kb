@@ -1,5 +1,7 @@
 # 史记知识库 - 让两千年的文字活过来
 
+[English](README.en.md)
+
 > 两千年来我们读《史记》，现在让机器帮我们"看见"隐藏的知识网络。
 
 **在线阅读（GitHub Pages）**: [https://baojie.github.io/shiji-kb](https://baojie.github.io/shiji-kb) | **Wiki**: [https://baojie.github.io/shiji-kb/wiki/](https://baojie.github.io/shiji-kb/wiki/)
@@ -7,7 +9,7 @@
 **在线阅读（自有域名 · 备用/国内更快）**: [https://shiji.memify.wiki/](https://shiji.memify.wiki/) | **Wiki**: [https://shiji.memify.wiki/wiki](https://shiji.memify.wiki/wiki)
 
 **报告问题**: [提交Issue](https://github.com/baojie/shiji-kb/issues/new) （推荐截屏+paste）
-**许可证**: [CC BY-NC-SA 4.0](LICENSE)
+**许可证**: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 学术文献请引用：鲍捷，史记知识库，2026，在线发布于https://github.com/baojie/shiji-kb
 
@@ -90,7 +92,7 @@
 
 **核心转变**：2001年的难点是"设计本体"，2026年的难点是"反思/进化AI提取的本体"。本体不再是专家预先设计的蓝图，而是从数据中生长出来、由人类修剪和校准的有机结构。
 
-> 详见方法论对标文档：[Agentic Ontology 101](resources/publications/draft/2026-03-20_agentic_ontology_101/agentic_ontology_101.md)（英文，对标Noy & McGuinness 2001经典）
+> 详见方法论对标文档：[Agentic Ontology 101](resources/draft/2026-03-20_agentic_ontology_101/agentic_ontology_101.md)（英文，对标Noy & McGuinness 2001经典）
 
 ### 📚 可复用方法论：从一部书到整个文库
 
@@ -526,7 +528,7 @@ python generate_all_chapters.py
 
 ### 许可证
 
-- **标注数据**：[CC BY-NC-SA 4.0](LICENSE) - 署名-非商业性使用-相同方式共享（可自由用于学术研究和非商业项目，需注明出处，衍生作品需使用相同许可；商业使用请联系作者获取授权）
+- **标注数据**：[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) - 署名-非商业性使用-相同方式共享（可自由用于学术研究和非商业项目，需注明出处，衍生作品需使用相同许可；商业使用请联系作者获取授权）
 - **分析脚本**：MIT License - 自由使用、修改、分发
 - **《史记》原文**：公有领域作品
 
