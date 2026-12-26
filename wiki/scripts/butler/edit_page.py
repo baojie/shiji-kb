@@ -37,6 +37,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES = ROOT / 'wiki' / 'public' / 'pages'
 
 CITATION_SECTION = '## 史记引文'
@@ -64,7 +68,8 @@ def main() -> None:
     )
     args = ap.parse_args()
 
-    target = PAGES / f'{args.slug}.md'
+    # 文件名走净化函数，与 record_revision.py / pages.json 的 path 保持一致
+    target = PAGES / page_filename(args.slug)
     if not target.exists():
         print(f'✗ 页面不存在: {target}（请用 add_page.py）', file=sys.stderr)
         sys.exit(1)

@@ -30,6 +30,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES = ROOT / 'wiki' / 'public' / 'pages'
 
 
@@ -79,7 +83,7 @@ def main() -> None:
     ap.add_argument('--author', default='butler')
     args = ap.parse_args()
 
-    target_file = PAGES / f'{args.slug}.md'
+    target_file = PAGES / page_filename(args.slug)
     if not target_file.exists():
         print(f'✗ 页面不存在: {target_file}', file=sys.stderr)
         sys.exit(1)

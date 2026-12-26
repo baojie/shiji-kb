@@ -21,6 +21,9 @@ import argparse
 from pathlib import Path
 from collections import Counter
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = Path("wiki/public/pages")
 
 FM_RE = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
@@ -114,7 +117,7 @@ def main():
     if args.slugs:
         paths = []
         for s in args.slugs:
-            p = PAGES_DIR / f"{s}.md"
+            p = PAGES_DIR / page_filename(s)
             if p.exists():
                 paths.append(p)
             else:

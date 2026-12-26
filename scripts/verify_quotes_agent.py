@@ -35,6 +35,9 @@ from config import PROJECT_ROOT, DATA_ROOT, LOGS_ROOT
 from find_pn_for_quote import load_index, find_pn
 
 WIKI_PAGES_DIR  = PROJECT_ROOT / "wiki" / "public" / "pages"
+
+sys.path.insert(0, str(PROJECT_ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
 ISSUES_LOG      = PROJECT_ROOT / "wiki" / "logs" / "butler" / "citation_issues.jsonl"
 CACHE_FILE      = PROJECT_ROOT / "wiki" / "logs" / "butler" / "quote_cache.json"
 STATE_FILE      = PROJECT_ROOT / "wiki" / "logs" / "butler" / "verify_state.json"
@@ -678,7 +681,7 @@ def main() -> None:
 
     # 确定要检查的页面
     if args.page:
-        page_path = WIKI_PAGES_DIR / f"{args.page}.md"
+        page_path = WIKI_PAGES_DIR / page_filename(args.page)
         if not page_path.exists():
             print(f"❌ 页面不存在: {page_path}", file=sys.stderr)
             sys.exit(1)

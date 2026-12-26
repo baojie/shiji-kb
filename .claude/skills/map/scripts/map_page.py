@@ -22,6 +22,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 try:
     from PIL import Image
 except ImportError:
@@ -74,7 +77,7 @@ def read_frontmatter(page_path: Path) -> dict:
 
 
 def find_page(page_id: str) -> Path | None:
-    direct = PAGES_DIR / f"{page_id}.md"
+    direct = PAGES_DIR / page_filename(page_id)
     if direct.exists():
         return direct
     for p in PAGES_DIR.glob("*.md"):

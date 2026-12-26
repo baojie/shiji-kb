@@ -23,6 +23,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = ROOT / "wiki/public/pages"
 QUEUE_FILE = ROOT / "wiki/logs/butler/housekeeping_queue.md"
 
@@ -150,7 +154,7 @@ def main():
     processed = 0
     queue_entries = []
 
-    targets = [PAGES_DIR / f"{args.target}.md"] if args.target else sorted(PAGES_DIR.glob("*.md"))
+    targets = [PAGES_DIR / page_filename(args.target)] if args.target else sorted(PAGES_DIR.glob("*.md"))
 
     for md_path in targets:
         if not md_path.name.endswith(".md"):

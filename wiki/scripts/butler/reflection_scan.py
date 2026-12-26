@@ -25,6 +25,10 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 ALIAS_CONFL = ROOT / 'wiki/data/alias_conflicts.json'
 DUP_CAND = ROOT / 'wiki/data/duplicate_candidates.json'
 PAGES_JSON = ROOT / 'wiki/public/pages.json'
@@ -83,7 +87,7 @@ def scan_no_timeline():
         q = p.get('quality_score', 0)
         if q >= 15:
             continue
-        md = PAGES_DIR / f'{pid}.md'
+        md = PAGES_DIR / page_filename(pid)
         if not md.exists():
             continue
         content = md.read_text(encoding='utf-8')

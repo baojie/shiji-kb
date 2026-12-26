@@ -32,6 +32,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = ROOT / "wiki/public/pages"
 PAGES_JSON = ROOT / "wiki/public/pages.json"
 
@@ -155,7 +159,7 @@ def main() -> int:
     print()
 
     if args.file:
-        target = PAGES_DIR / f"{args.file}.md"
+        target = PAGES_DIR / page_filename(args.file)
         if not target.exists():
             print(f"文件不存在: {target}")
             return 1

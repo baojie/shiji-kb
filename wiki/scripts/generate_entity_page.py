@@ -23,6 +23,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 SEMANTIC_DB = ROOT / 'wiki/data/semantic.json'
 PAGES_DIR = ROOT / 'wiki/public/pages'
 
@@ -130,7 +134,7 @@ def render_body(entity):
 
 def generate_page(entity, force=False):
     canonical = entity['id']
-    path = PAGES_DIR / f'{canonical}.md'
+    path = PAGES_DIR / page_filename(canonical)
     if path.exists() and not force:
         print(f'[skip] {path.name} 已存在 (--force 覆盖)')
         return False

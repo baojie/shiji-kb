@@ -12,6 +12,9 @@
 """
 import os, re, sys, json
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = 'docs/wiki/pages'
 
 def load_registry():
@@ -87,9 +90,11 @@ def scan_all_pages():
         ftype = type_m.group(1).strip().strip('"\'') if type_m else ''
 
         stem = fname[:-3]  # Remove .md
-        expected = fid.replace('/', '_') + '.md'
+        # 文件名是净化后的形式（Windows 非法字符已全角化），判据须与 safe_filename 对齐；
+        # 否则改名后的页面会被误判为“内容错填”。
+        expected = page_filename(fid.replace('/', '_'))
 
-        if stem == fid:
+        if stem == expected[:-3]:
             ok_count += 1
             continue
 

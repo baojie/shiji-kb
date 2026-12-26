@@ -25,6 +25,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = ROOT / 'wiki/public/pages'
 EVENTS_DIR = ROOT / 'kg/events/data'
 SEMANTIC = ROOT / 'wiki/data/semantic.json'
@@ -129,7 +133,7 @@ def build_timeline_section(events, max_n=8):
 
 
 def enrich_one(slug):
-    page = PAGES_DIR / f'{slug}.md'
+    page = PAGES_DIR / page_filename(slug)
     if not page.exists():
         return False, 'page not found'
     text = page.read_text(encoding='utf-8')

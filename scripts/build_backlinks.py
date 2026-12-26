@@ -32,10 +32,17 @@ OUT_FILE     = PROJECT_ROOT / "wiki" / "public" / "backlinks.json"
 _WIKILINK_RE = re.compile(r"\[\[([^\[\]|]+?)(?:\|[^\[\]]+?)?\]\]")
 
 
-def load_registry() -> tuple[dict, dict]:
-    """返回 (pages, alias_index)。"""
+def load_registry() -> tuple[dict, dict, dict]:
+    """返回 (pages, alias_index, path_to_id)。
+
+    path_to_id 是 "pages/x.md" → page id 的反查表。必须有它，因为文件名已与 id
+    解耦（id 含 Windows 非法字符时会以净化后的全角形式落盘），若仍假设
+    「文件名 stem == id」，这些页会被整体 continue 掉，出链**静默丢失**。
+    """
     reg = json.loads(PAGES_JSON.read_text(encoding="utf-8"))
-    return reg["pages"], reg.get("alias_index", {})
+    pages = reg["pages"]
+    path_to_id = {v["path"]: k for k, v in pages.items() if v.get("path")}
+    return pages, reg.get("alias_index", {}), path_to_id
 
 
 def resolve(target: str, pages: dict, alias_index: dict) -> str | None:
@@ -67,7 +74,7 @@ def extract_links(md_text: str) -> list[str]:
 
 def build(verbose: bool = False) -> dict[str, list[dict]]:
     """返回 backlinks dict。"""
-    pages, alias_index = load_registry()
+    pages, alias_index, path_to_id = load_registry()
 
     # backlinks[target_id] = list of source page entries (去重，按 id 排序)
     backlinks: dict[str, set[str]] = {}
@@ -77,7 +84,9 @@ def build(verbose: bool = False) -> dict[str, list[dict]]:
         print(f"扫描 {len(md_files)} 个页面…")
 
     for md_path in md_files:
-        source_id = md_path.stem
+        # 优先按 registry 的 path 反查 id；回退到 stem 保持对未注册文件的旧行为
+        rel = md_path.relative_to(PAGES_DIR.parent).as_posix()
+        source_id = path_to_id.get(rel) or md_path.stem
         if source_id not in pages:
             continue  # 不在注册表中的页面跳过
 

@@ -21,6 +21,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES = ROOT / 'wiki' / 'public' / 'pages'
 HISTORY = ROOT / 'wiki' / 'public' / 'history'
 EDIT_PAGE = ROOT / 'wiki' / 'scripts' / 'butler' / 'edit_page.py'
@@ -91,7 +95,7 @@ def insert_before_related(content: str, section_text: str) -> str:
 
 def process_slug(slug: str, dry_run: bool) -> str:
     """处理单个 slug，返回状态字符串。"""
-    page_file = PAGES / f'{slug}.md'
+    page_file = PAGES / page_filename(slug)
     if not page_file.exists():
         return 'skip:no_page'
 

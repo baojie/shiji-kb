@@ -7,6 +7,10 @@ import json, re, subprocess, sys, argparse
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 ROOT = Path('.').resolve()
 PAGES = ROOT / 'wiki/public/pages'
 LOG = ROOT / 'logs/event_import'
@@ -178,7 +182,7 @@ def main():
             item['status'] = 'skip_no_data'
             continue
 
-        page_path = PAGES / f'{gname}.md'
+        page_path = PAGES / page_filename(gname)
 
         if page_path.exists():
             existing = page_path.read_text('utf-8')
@@ -186,7 +190,7 @@ def main():
             redirect_m = re.search(r'^target:\s*(.+)', existing, re.MULTILINE)
             if redirect_m:
                 canonical = redirect_m.group(1).strip()
-                canonical_path = PAGES / f'{canonical}.md'
+                canonical_path = PAGES / page_filename(canonical)
                 print(f'  REDIRECT: {gname} → {canonical}')
                 if canonical_path.exists():
                     existing = canonical_path.read_text('utf-8')

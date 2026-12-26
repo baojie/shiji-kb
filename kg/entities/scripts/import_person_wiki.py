@@ -20,6 +20,9 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 ROOT        = Path('/home/baojie/work/knowledge/shiji-kb')
 CHAPTER_DIR = ROOT / 'chapter_md'
 INDEX_JSON  = ROOT / 'kg' / 'entities' / 'data' / 'entity_index.json'
@@ -288,7 +291,7 @@ def main():
             skipped += 1
             continue
 
-        page_path = PAGES_DIR / f'{canonical}.md'
+        page_path = PAGES_DIR / page_filename(canonical)
         is_new = not page_path.exists()
         categories = person_cats.get(canonical, [])
 

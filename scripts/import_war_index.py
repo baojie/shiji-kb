@@ -19,6 +19,9 @@ import sys
 import argparse
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ROOT / 'wiki' / 'public' / 'pages'
 WARS_JSON = ROOT / 'data' / 'wars.json'
@@ -115,7 +118,7 @@ def main() -> None:
         name = w['war_name']
         war_id = w['war_id']
         source_count = w['source_count']
-        page_path = PAGES / f'{name}.md'
+        page_path = PAGES / page_filename(name)
 
         if not page_path.exists():
             print(f'  MISSING: {name}')

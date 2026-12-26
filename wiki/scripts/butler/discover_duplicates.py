@@ -28,6 +28,11 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+import sys
+sys.path.insert(0, str(ROOT / 'scripts'))
+from wiki_filenames import page_filename  # noqa: E402
+
 PAGES_DIR = ROOT / "wiki/public/pages"
 QUEUE_FILE = ROOT / "wiki/logs/butler/housekeeping_queue.md"
 
@@ -53,7 +58,7 @@ SERIES_TOKENS = {
 
 def read_frontmatter_type(slug: str) -> str:
     """读取页面 YAML frontmatter 中的 type 字段，返回小写字符串。"""
-    md = PAGES_DIR / f"{slug}.md"
+    md = PAGES_DIR / page_filename(slug)
     try:
         text = md.read_text(encoding="utf-8")
     except Exception:
